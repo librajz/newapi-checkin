@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewAPI 签到助手</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <!-- ==================== 主视图：站点列表 ==================== -->
+    <div id="view-list" class="view active">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>NewAPI 签到助手</h1>
+        </header>
+
+        <!-- 操作栏 -->
+        <div class="toolbar">
+            <button id="btn-add" class="btn btn-primary">+ 添加</button>
+            <button id="btn-checkin-all" class="btn btn-success">全部签到</button>
+            <button id="btn-refresh" class="btn btn-warning">刷新余额</button>
+        </div>
+
+        <!-- 汇总数据 -->
+        <div id="summary-bar" class="summary-bar">
+            <div class="summary-item">
+                <span class="summary-label">站点</span>
+                <span class="summary-value" id="summary-total">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">已签</span>
+                <span class="summary-value success" id="summary-checked">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">今日</span>
+                <span class="summary-value highlight" id="summary-today-quota">$0.00</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">总额</span>
+                <span class="summary-value" id="summary-balance">$0.00</span>
+            </div>
+        </div>
+
+        <!-- 站点列表 -->
+        <div id="site-list" class="site-list">
+            <!-- 动态渲染 -->
+        </div>
+
+        <!-- 空状态 -->
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <div class="empty-icon">📋</div>
+            <div class="empty-title">暂无站点</div>
+            <div class="empty-desc">点击上方「+ 添加」开始配置</div>
+        </div>
+
+        <!-- 签到进度条 -->
+        <div id="progress-bar" class="progress-bar" style="display: none;">
+            <div class="progress-info">
+                <span id="progress-text">签到中...</span>
+                <span id="progress-count">0/0</span>
+            </div>
+            <div class="progress-track">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- 设置区 -->
+        <footer class="footer">
+            <label class="setting-item">
+                <input type="checkbox" id="setting-auto-checkin" class="checkbox">
+                <span>自动签到</span>
+            </label>
+            <label class="setting-item">
+                <span>时间</span>
+                <input type="time" id="setting-time" class="time-input" value="08:00">
+            </label>
+            <div class="footer-actions">
+                <button id="btn-export" class="btn-tiny" title="导出配置">导出</button>
+                <button id="btn-import" class="btn-tiny" title="导入配置">导入</button>
+            </div>
+            <span class="version">v1.0.0</span>
+        </footer>
+        <input type="file" id="import-file" accept=".json" style="display: none;">
+    </div>
+
+    <!-- ==================== 编辑视图：添加/编辑站点 ==================== -->
+    <div id="view-edit" class="view">
+        <!-- 头部 -->
+        <header class="header header-edit">
+            <button id="btn-back" class="btn-back">←</button>
+            <h1 id="edit-title">添加站点</h1>
+            <button id="btn-save" class="btn-save">保存</button>
+        </header>
+
+        <!-- 表单内容 -->
+        <div class="edit-form">
+            <div class="form-group">
+                <label>站点名称 <span class="required">*</span></label>
+                <input type="text" id="input-name" placeholder="如：DuckCoding">
+            </div>
+
+            <div class="form-group">
+                <label>站点地址 <span class="required">*</span></label>
+                <input type="text" id="input-url" placeholder="https://example.com">
+            </div>
+
+            <div class="form-group">
+                <label>API 服务器地址 <span class="hint">（可选）</span></label>
+                <input type="text" id="input-apiurl" placeholder="留空则使用站点地址">
+                <div class="form-hint">仅当 API 地址与站点地址不同时填写</div>
+            </div>
+
+            <div class="form-group">
+                <label>API Token <span class="hint">（推荐）</span></label>
+                <input type="text" id="input-token" placeholder="sk-xxx 格式的访问令牌">
+                <div class="form-hint highlight">填写 Token 后无需登录即可签到</div>
+            </div>
+
+            <div class="form-group" id="group-userid" style="display: none;">
+                <label>User ID</label>
+                <input type="text" id="input-userid" placeholder="自动获取或手动填写">
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认对话框 -->
+    <div id="confirm-overlay" class="confirm-overlay" style="display: none;">
+        <div class="confirm-box">
+            <p id="confirm-message"></p>
+            <div class="confirm-actions">
+                <button id="confirm-cancel" class="btn btn-secondary">取消</button>
+                <button id="confirm-ok" class="btn btn-danger">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast"></div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
